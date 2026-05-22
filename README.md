@@ -47,17 +47,14 @@ Désactiver ou supprimer le module depuis Magisk Manager / MMRL, puis redémarre
 
 ## Changelog
 
-### v2.0
-- Réécriture complète (update-binary moderne, customize.sh)
+### v1.0
+- Release initiale (Samsung Experience 9.0 uniquement)
 - Menu interactif par volume keys
 - Détection automatique Samsung/non-Samsung
 - Option d'installation des sons séparée
 - Compatible KernelSU et Apatch
 
-### v1.0
-- Release initiale (Samsung Experience 9.0 uniquement)
-
 ## Crédits
 
-- Module par **Benj2557**
+- Module par **@Benj2557**
 - Animations & sons : propriété de Samsung Electronics
