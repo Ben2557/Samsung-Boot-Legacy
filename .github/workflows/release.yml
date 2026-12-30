@@ -1,0 +1,52 @@
+# Builds the flashable zip and attaches it to the GitHub release.
+# Runs when a version tag (v1.2, v2.0...) is pushed, or when this file changes.
+name: Release zip
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: ['.github/workflows/release.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Build and attach the zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="$(sed -n 's/^version=//p' module.prop)"
+          fi
+          if ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "No tag $tag yet, nothing to do."
+            exit 0
+          fi
+          if [ "$(git show "refs/tags/$tag:module.prop" | sed -n 's/^version=//p')" != "$tag" ]; then
+            echo "::error::module.prop does not say version=$tag"
+            exit 1
+          fi
+
+          zip="Samsung-Boot-Legacy-$tag.zip"
+          git archive --format=zip -9 -o "$zip" "refs/tags/$tag"
+          unzip -tq "$zip"
+
+          gh release view "$tag" >/dev/null 2>&1 ||
+            gh release create "$tag" --verify-tag --title "Samsung Boot Legacy $tag" --generate-notes
+          # An existing file is never replaced
+          if gh release view "$tag" --json assets --jq '.assets[].name' | grep -qxF "$zip"; then
+            echo "$zip is already attached."
+          else
+            gh release upload "$tag" "$zip"
+          fi
