@@ -31,7 +31,7 @@ Samsung Experience 9.0 (Galaxy S9 — 2018)§SamsungExperience-9.0
 print_banner() {
   ui_print " "
   ui_print "╔══════════════════════════════════════╗"
-  ui_print "║       Samsung Boot Legacy v2.0       ║"
+  ui_print "║       Samsung Boot Legacy v1.0       ║"
   ui_print "║          by Benj2557                 ║"
   ui_print "╚══════════════════════════════════════╝"
   ui_print " "
@@ -111,8 +111,9 @@ select_pack() {
 
     local label
     local dir
-    label=$(echo "$entry" | cut -d'§' -f1)
-    dir=$(echo "$entry" | cut -d'§' -f2)
+    # "§" occupe deux octets en UTF-8 : cut le refuse, on découpe donc avec le shell
+    label="${entry%%§*}"
+    dir="${entry#*§}"
 
     ask_yn "$label ?" && {
       CHOSEN_DIR="$dir"
